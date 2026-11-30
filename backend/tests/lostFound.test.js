@@ -57,19 +57,26 @@ const handover = (p, claimId) =>
   p.admin.agent.post(`/api/lost-found/admin/claims/${claimId}/handover`).send({ identityChecked: true, recipientName: 'Claimant Person' });
 
 describe('LF-REPORT Reports (published immediately)', () => {
-  test('LF-REPORT-0 listings, details and photos need a login; capabilities stay open', async () => {
+  test('LF-REPORT-0 listings, details and photos are public; private fields never leak', async () => {
     const p = await people();
     const item = await post(p);
     const anonymous = await request(ctx.app).get('/api/public/lost-found/items');
-    expect(anonymous.status).toBe(401);
-    expect(anonymous.headers['cache-control']).toBe('private, no-store');
-    expect((await request(ctx.app).get(`/api/public/lost-found/items/${item.id}`)).status).toBe(401);
-    expect((await request(ctx.app).get(`/api/public/lost-found/items/${item.id}/photos/${'a'.repeat(32)}`)).status).toBe(401);
+    expect(anonymous.status).toBe(200);
+    expect(anonymous.headers['cache-control']).toBe('public, max-age=30');
+    expect(anonymous.body.data.map((i) => i.id)).toContain(item.id);
+    const detail = await request(ctx.app).get(`/api/public/lost-found/items/${item.id}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.data).not.toHaveProperty('reporter');
+    expect(detail.body.data).not.toHaveProperty('evidenceText');
     expect((await request(ctx.app).get('/api/public/lost-found/capabilities')).status).toBe(200);
-    const list = await p.other.agent.get('/api/public/lost-found/items');
-    expect(list.status).toBe(200);
-    expect(list.headers['cache-control']).toBe('private, no-store');
-    expect(list.body.data.map((i) => i.id)).toContain(item.id);
+  });
+
+  test('LF-REPORT-0b ID / wallet photos are withheld from public views', async () => {
+    const p = await people();
+    const idItem = await post(p, { category: 'WALLET_ID_CARD' });
+    const row = (await request(ctx.app).get('/api/public/lost-found/items')).body.data.find((i) => i.id === idItem.id);
+    expect(row.photoIds).toEqual([]);
+    expect((await request(ctx.app).get(`/api/public/lost-found/items/${idItem.id}/photos/${'a'.repeat(32)}`)).status).toBe(404);
   });
 
   test('LF-REPORT-1 a report is public at once with a unique reference and an automatic date', async () => {
