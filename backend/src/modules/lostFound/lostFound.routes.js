@@ -41,10 +41,12 @@ function singlePhoto(req, res, next) {
   });
 }
 
-// ------------------------------------------------------------ campus listing (Member 4 can consume these)
-// Mounted at /api/public/lost-found. The path is kept for compatibility, but
-// item listings, details and photos are for signed-in university members only:
-// visitors who are not logged in get 401. Only /capabilities stays open.
+// ------------------------------------------------------------ campus listing (public; Member 4 and the lobby display consume these)
+// Mounted at /api/public/lost-found. Browsing items, viewing an item and its
+// photos are public so anyone - including a lobby display - can see what has
+// been lost and found. Reporting and claiming still require a login (the
+// /api/lost-found routes below). Private details and claim evidence are never
+// in these responses, and photos are withheld for the ID/wallet category.
 const publicRouter = express.Router();
 
 publicRouter.get('/capabilities', asyncHandler(async (req, res) => {
@@ -54,9 +56,9 @@ publicRouter.get('/capabilities', asyncHandler(async (req, res) => {
 }));
 
 publicRouter.use('/items', (req, res, next) => {
-  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Cache-Control', 'public, max-age=30');
   next();
-}, authenticate);
+});
 
 publicRouter.get(
   '/items',

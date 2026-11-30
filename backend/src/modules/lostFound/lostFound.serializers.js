@@ -38,7 +38,9 @@ function publicItem(i) {
     custodyNote: i.type === 'FOUND' ? i.custodyNote || null : null,
     contactDetails: i.contactVisibility === 'EVERYONE' ? i.contactDetails || null : null,
     status: publicStatusLabel(i.status),
-    photoIds: i.photoIds || [],
+    // Photos are withheld for ID / wallet items in public views: a photo of an
+    // ID card could expose someone's face or number on a public screen.
+    photoIds: i.category === 'WALLET_ID_CARD' ? [] : i.photoIds || [],
   };
 }
 

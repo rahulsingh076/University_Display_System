@@ -167,6 +167,11 @@ export default function LostFoundItem() {
                 </Alert>
               )}
               {item.type === 'FOUND' && item.status === 'OPEN' && user && !hasRole('ADMIN') && mine === false && <ClaimForm item={item} />}
+              {item.type === 'FOUND' && item.status === 'OPEN' && !user && (
+                <Alert type="info" title="Is this yours?">
+                  <Link to="/login" state={{ from: `/items/${item.id}` }}>Log in</Link> to claim this item. You&apos;ll describe something only the owner would know, and the office checks it privately.
+                </Alert>
+              )}
             </aside>
           </div>
         </>

@@ -33,6 +33,7 @@ const AdminDepartments = lazy(() => import('./pages/admin/AdminDepartments'));
 const DomainEvents = lazy(() => import('./pages/admin/DomainEvents'));
 const Member4Routes = lazy(() => import('./member4/Member4Routes'));
 // Lost and found (Member 3)
+const DisplayBoard = lazy(() => import('./pages/DisplayBoard'));
 const LfLayout = lazy(() => import('./components/lostFound/LfLayout'));
 const LostFoundBrowse = lazy(() => import('./pages/lostFound/LostFoundBrowse'));
 const LostFoundItem = lazy(() => import('./pages/lostFound/LostFoundItem'));
@@ -60,6 +61,13 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [location.pathname, location.state?.focusReturn, navigationType]);
+  if (location.pathname === '/display') {
+    return (
+      <Suspense fallback={<LoadingState label="Loading display…" />}>
+        <DisplayBoard />
+      </Suspense>
+    );
+  }
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
@@ -88,12 +96,10 @@ export default function App() {
             <Route path="/search-record/*" element={<Member4Routes />} />
             {/* Lost and found (Member 3): /items is the shared menu entry point */}
             <Route element={<LfLayout />}>
-              {/* Everyone can open /items, but reports are listed only for signed-in
-                  members; visitors see a login prompt instead of the list. */}
+              {/* Browsing and viewing an item are public; reporting and claiming need a login. */}
               <Route path="/items" element={<LostFoundBrowse />} />
-              {/* Members only: visitors who are not logged in are sent to /login */}
+              <Route path="/items/:id" element={<LostFoundItem />} />
               <Route element={<ProtectedRoute />}>
-                <Route path="/items/:id" element={<LostFoundItem />} />
                 <Route path="/items/report" element={<ReportItem />} />
                 <Route path="/items/my-cases" element={<MyCases />} />
                 <Route path="/items/my-reports/:id" element={<MyReport />} />

@@ -98,7 +98,8 @@ async function removePhoto(ctx, itemId, photoId) {
 
 /** Resolves a photo for the public route: the item must itself be public. */
 async function publicPhotoMeta(itemId, photoId) {
-  const item = await Item.findOne({ _id: itemId, deletedAt: null, status: { $in: C.PUBLIC_STATUSES }, photoIds: photoId }).lean();
+  // ID / wallet photos are never served publicly (they can show a face or number).
+  const item = await Item.findOne({ _id: itemId, deletedAt: null, status: { $in: C.PUBLIC_STATUSES }, category: { $ne: 'WALLET_ID_CARD' }, photoIds: photoId }).lean();
   if (!item) throw AppError.notFound();
   return loadMeta(photoId);
 }

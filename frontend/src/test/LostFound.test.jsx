@@ -75,7 +75,8 @@ describe('FE-LF Lost and found', () => {
     expect(screen.getByText(/share personal details/i)).toBeInTheDocument();
   });
 
-  test('FE-LF-3 visitors see the lost and found page with a login prompt and no reports', () => {
+  test('FE-LF-3 visitors can browse the public list; report/claim prompts a login', async () => {
+    lfApi.listPublicItems.mockResolvedValue({ data: [], meta: { total: 0, page: 1, limit: 12, totalPages: 1 } });
     render(
       <AuthProvider initialUser={null}>
         <MemoryRouter initialEntries={['/items']}>
@@ -86,25 +87,9 @@ describe('FE-LF Lost and found', () => {
       </AuthProvider>
     );
     expect(screen.getByRole('heading', { name: 'Lost something? Found something?' })).toBeInTheDocument();
-    expect(screen.getByText('Log in to see lost and found reports')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Log in/ })).toHaveAttribute('href', '/login');
-    expect(lfApi.listPublicItems).not.toHaveBeenCalled();
-  });
-
-  test('FE-LF-3b item details still send visitors to the login page', () => {
-    render(
-      <AuthProvider initialUser={null}>
-        <MemoryRouter initialEntries={['/items/abc']}>
-          <Routes>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/items/:id" element={<h1>Item details</h1>} />
-            </Route>
-            <Route path="/login" element={<h1>Login page</h1>} />
-          </Routes>
-        </MemoryRouter>
-      </AuthProvider>
-    );
-    expect(screen.getByText('Login page')).toBeInTheDocument();
+    expect(screen.queryByText('Log in to see lost and found reports')).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Log in to report or claim/ })).toHaveAttribute('href', '/login');
+    expect(lfApi.listPublicItems).toHaveBeenCalled();
   });
 
   test('FE-LF-4 students can claim an open found item', async () => {
