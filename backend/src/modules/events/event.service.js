@@ -204,7 +204,7 @@ async function listPublic(viewer, query) {
   const now = clock.now();
   const { page, limit, skip } = getPaging(query);
   const noticeFilter = query.department ? { 'publicSearch.department': query.department } : {};
-  const notices = await Notice.find(withEligibility(now, viewer, noticeFilter)).select('_id publicSearch').lean();
+  const notices = await Notice.find(withEligibility(now, viewer, noticeFilter)).select('_id publicSearch priority pinned priorityRank').lean();
   const byId = new Map(notices.map((n) => [String(n._id), n]));
   const filter = { notice: { $in: notices.map((n) => n._id) }, ...eventStateFilter(query.state, now) };
   if (query.from || query.to) {
