@@ -14,6 +14,10 @@ function toPublicEvent(event, now, notice) {
     noticeTitle: notice && notice.publicSearch ? notice.publicSearch.title : undefined,
     department: notice && notice.publicSearch ? notice.publicSearch.department : undefined,
     title: event.title,
+    // The event inherits its notice's priority so a display board can keep
+    // important events at the top (undefined when the notice wasn't loaded).
+    priority: notice ? notice.priority : undefined,
+    pinned: notice ? Boolean(notice.pinned) : undefined,
     start: event.start,
     end: event.end,
     timezone: event.timezone,
